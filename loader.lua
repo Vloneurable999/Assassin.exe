@@ -1,8 +1,8 @@
 -- Replace USER, REPO, and TOKEN with your private repo details
-local USER = "YOUR_GITHUB_USERNAME"
-local REPO = "YOUR_PRIVATE_REPO"
+local USER = "Vloneurable999"
+local REPO = "Assassin.exe"
 local BRANCH = "main"
-local TOKEN = "YOUR_GITHUB_PAT"
+local TOKEN = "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"
 
 local BASE_URL = string.format("https://raw.githubusercontent.com/%s/%s/%s/", USER, REPO, BRANCH)
 
