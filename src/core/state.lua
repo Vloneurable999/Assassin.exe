@@ -10,6 +10,7 @@ local State = {
     AutoFarm = false,
     AutoFarmCollision = {},
     AutoFarmOriginalCFrame = nil,
+    ServerHopPending = false,
     AutoFarmStop = nil,
     Connections = {},
     Threads = {},
