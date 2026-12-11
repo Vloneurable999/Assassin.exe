@@ -124,12 +124,39 @@ local function ThrowKnife(State)
         return
     end
 
+    local function randompart()
+			local hits = {
+				0,
+				1,
+				2,
+				-1,
+				-2,
+			}
+			return hits[math.random(1, #hits)]
+		end
+
     pcall(function()
-        throwKnife:FireServer(
+        local Target = game:GetService("Players").LocalPlayer.PlayerGui.ScreenGui.UI.Target.TargetText.Text
+		local x = game.Workspace[Target].HumanoidRootPart.Position.X + randompart()
+		local y = game.Workspace[Target].HumanoidRootPart.Position.Y + randompart()
+		local z = game.Workspace[Target].HumanoidRootPart.Position.Z + randompart()
+
+        local args = {
+							[1] = Vector3.new(x, y, z),
+							[2] = 0,
+							[3] = CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+						}
+
+                        game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):UnequipTools()
+						game:GetService("ReplicatedStorage").Remotes.ThrowKnife:FireServer(unpack(args))
+						wait(.1)
+						game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):UnequipTools()
+						wait(.6)
+       --[[ throwKnife:FireServer(
             targetHitbox.Position,
             0,
             CFrame.new()
-        )
+        )--]]
     end)
 end
 
