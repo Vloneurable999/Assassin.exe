@@ -777,7 +777,7 @@ tab:Button("free autofarm click here", function()
 	end)
 
 	task.spawn(function()
-		game.RunService.Heartbeat:Connect(function()
+		--[[game.RunService.Heartbeat:Connect(function()
 			for i, v in pairs(game:GetService("Players"):GetChildren()) do
 				AnimationId = "181525546"
 				local Anim = Instance.new("Animation")
@@ -786,7 +786,7 @@ tab:Button("free autofarm click here", function()
 				animplay:Play()
 				animplay:AdjustSpeed(2)
 			end
-		end)
+		end)--]]
 	end)
 
 	game.Players.LocalPlayer.Character["Right Leg"]:Destroy()

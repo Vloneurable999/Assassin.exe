@@ -110,7 +110,7 @@ local function ThrowKnife(State)
     end
 
     local remotes = ReplicatedStorage:FindFirstChild("Remotes")
-    local throwKnife = remotes and remotes:FindFirstChild("ThrowKnife")
+    local throwKnife = remotes and remotes:FindFirstChild("DoThrowKnife")
     if not throwKnife or not throwKnife.FireServer then
         return
     end
@@ -147,7 +147,7 @@ local function ThrowKnife(State)
 							[3] = CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 						}
 
-						game:GetService("ReplicatedStorage").Remotes.ThrowKnife:FireServer(unpack(args))
+						throwKnife:FireServer(unpack(args))
 						wait(.6)
        --[[ throwKnife:FireServer(
             targetHitbox.Position,
