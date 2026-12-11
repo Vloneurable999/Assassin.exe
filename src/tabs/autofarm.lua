@@ -147,10 +147,7 @@ local function ThrowKnife(State)
 							[3] = CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 						}
 
-                        game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):UnequipTools()
 						game:GetService("ReplicatedStorage").Remotes.ThrowKnife:FireServer(unpack(args))
-						wait(.1)
-						game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):UnequipTools()
 						wait(.6)
        --[[ throwKnife:FireServer(
             targetHitbox.Position,
