@@ -11,27 +11,46 @@ local function SafeList(folder)
     return {}
 end
 
+local function NormalizePath(path)
+    return path:gsub("\\", "/"):gsub("^%./", "")
+end
+
 local function BaseName(path)
-    local normalized = path:gsub("\\", "/")
+    local normalized = NormalizePath(path)
     local name = normalized:match("([^/]+)%.lua$") or normalized:match("([^/]+)$")
     return name and name:lower() or ""
 end
 
 local function LoadFolder(folder)
     local results = {}
-    for _, path in ipairs(SafeList(folder)) do
-        local normalized = path:gsub("\\", "/")
-        if normalized:sub(-4) == ".lua" then
-            local ok, mod = pcall(Import, normalized)
-            if ok and mod ~= nil then
-                results[BaseName(normalized)] = {
-                    name = BaseName(normalized),
-                    path = normalized,
-                    module = mod,
-                }
+    local candidates = {
+        folder,
+        "./" .. folder,
+        folder:gsub("^src/", ""),
+        "./" .. folder:gsub("^src/", ""),
+    }
+
+    for _, dirPath in ipairs(candidates) do
+        local entries = SafeList(dirPath)
+        for _, rawPath in ipairs(entries) do
+            local normalized = NormalizePath(rawPath)
+            if normalized:sub(-4) == ".lua" then
+                local ok, mod = pcall(Import, normalized)
+                if not ok or mod == nil then
+                    ok, mod = pcall(Import, dirPath .. "/" .. normalized:match("([^/]+)$"))
+                end
+                if ok and mod ~= nil then
+                    local key = BaseName(normalized)
+                    results[key] = {
+                        name = key,
+                        path = normalized,
+                        module = mod,
+                    }
+                end
             end
         end
     end
+
     return results
 end
 
@@ -43,9 +62,9 @@ local State = Core.state and Core.state.module
 local Unloader = Core.unload and Core.unload.module
 local WindowSetup = UI.window and UI.window.module
 
-assert(State, "Failed to auto-load src/core/state.lua")
-assert(Unloader, "Failed to auto-load src/core/unload.lua")
-assert(WindowSetup, "Failed to auto-load src/ui/window.lua")
+assert(State, "Failed to auto-load state.lua (check src/core/state.lua path and return value)")
+assert(Unloader, "Failed to auto-load unload.lua (check src/core/unload.lua path and return value)")
+assert(WindowSetup, "Failed to auto-load window.lua (check src/ui/window.lua path and return value)")
 
 if type(Unloader.UnloadExisting) == "function" then
     Unloader.UnloadExisting()
@@ -56,7 +75,6 @@ end
 
 local Window = WindowSetup.Create(State)
 
--- Load tabs in deterministic order first, then any additional tabs found in src/tabs
 local OrderedTabs = { "home", "performance" }
 local LoadedTabNames = {}
 
