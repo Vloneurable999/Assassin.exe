@@ -59,6 +59,11 @@ function Unloader.RegisterCurrent(State)
         end
         State.AutoSprintOriginalWalkSpeed = nil
 
+        if type(State.AutoFarmStop) == "function" then
+            pcall(State.AutoFarmStop)
+        end
+        State.AutoFarmStop = nil
+
         for _, conn in ipairs(State.Connections) do
             pcall(function()
                 if conn.Connected then

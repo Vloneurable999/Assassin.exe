@@ -7,6 +7,10 @@ local State = {
     Unloaded = false,
     AutoSprint = false,
     AutoSprintOriginalWalkSpeed = nil,
+    AutoFarm = false,
+    AutoFarmCollision = {},
+    AutoFarmOriginalCFrame = nil,
+    AutoFarmStop = nil,
     Connections = {},
     Threads = {},
     Instances = {},
@@ -41,6 +45,8 @@ State.TrackConnection(LocalPlayer.CharacterAdded:Connect(function()
     end
     State.AutoSprint = false
     State.AutoSprintOriginalWalkSpeed = nil
+    State.AutoFarm = false
+    State.AutoFarmOriginalCFrame = nil
 end))
 
 return State
