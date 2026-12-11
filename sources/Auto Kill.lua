@@ -654,28 +654,16 @@ tab:Button("free autofarm click here", function()
 		return Closest
 	end
 
-	game:GetService("RunService").RenderStepped:connect(function()
+	game:GetService("RunService").RenderStepped:Connect(function()
 		local closest = ClosestPlr()
-		if closest and closest:FindFirstChild("baseHitbox") then
-			local plrpos = closest.baseHitbox.CFrame
-			v.CFrame = plrpos
-		end
-		if v.Archivable == true then
-			local plrpos = ClosestPlr().baseHitbox.CFrame
-			v.CFrame = plrpos
-		end
-	end)
-
-	game:GetService("RunService").RenderStepped:connect(function()
-		local closest = ClosestPlr()
-		if closest and closest:FindFirstChild("baseHitbox") then
-			local plrpos = closest.baseHitbox.CFrame
-			v.CFrame = plrpos
-		end
-
-		if v.Archivable == true then
-			local plrpos = ClosestPlr().baseHitbox.CFrame
-			v.CFrame = plrpos
+		local hitbox = closest and closest:FindFirstChild("baseHitbox")
+		if hitbox and hitbox:IsA("BasePart") then
+			local plrpos = hitbox.CFrame
+			for _, part in ipairs(game:GetService("Workspace").KnifeHost:GetDescendants()) do
+				if part:IsA("BasePart") and part.Archivable then
+					part.CFrame = plrpos
+				end
+			end
 		end
 	end)
 
@@ -806,9 +794,9 @@ tab:Button("free autofarm click here", function()
 	game.Players.LocalPlayer.Character["Left Arm"]:Destroy()
 	hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(20), 0)
 	wait(0.01)
-	game.Players.LocalPlayer.Character["Right Leg"]:remove()
-	game.Players.LocalPlayer.Character["Left Leg"]:remove()
-	game.Players.LocalPlayer.Character["Left Arm"]:remove()
+	game.Players.LocalPlayer.Character["Right Leg"]:Destroy()
+	game.Players.LocalPlayer.Character["Left Leg"]:Destroy()
+	game.Players.LocalPlayer.Character["Left Arm"]:Destroy()
 	lib:Notification("Notification", "bit buggy", "Hi!")
 end)
 
