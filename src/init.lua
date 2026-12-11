@@ -12,13 +12,24 @@ local function SafeList(folder)
 end
 
 local function NormalizePath(path)
-    return path:gsub("\\", "/"):gsub("^%./", "")
+    return tostring(path):gsub("\\", "/"):gsub("^%./", "")
 end
 
 local function BaseName(path)
     local normalized = NormalizePath(path)
     local name = normalized:match("([^/]+)%.lua$") or normalized:match("([^/]+)$")
     return name and name:lower() or ""
+end
+
+local function TryImport(path)
+    local ok, mod = pcall(Import, path)
+    if ok and mod ~= nil then
+        return true, mod, nil
+    end
+    if not ok then
+        return false, nil, tostring(mod)
+    end
+    return false, nil, "returned nil"
 end
 
 local function LoadFolder(folder)
@@ -35,9 +46,10 @@ local function LoadFolder(folder)
         for _, rawPath in ipairs(entries) do
             local normalized = NormalizePath(rawPath)
             if normalized:sub(-4) == ".lua" then
-                local ok, mod = pcall(Import, normalized)
-                if not ok or mod == nil then
-                    ok, mod = pcall(Import, dirPath .. "/" .. normalized:match("([^/]+)$"))
+                local ok, mod, err = TryImport(normalized)
+                if not ok then
+                    local fileOnly = normalized:match("([^/]+)$") or normalized
+                    ok, mod, err = TryImport(dirPath .. "/" .. fileOnly)
                 end
                 if ok and mod ~= nil then
                     local key = BaseName(normalized)
@@ -46,6 +58,8 @@ local function LoadFolder(folder)
                         path = normalized,
                         module = mod,
                     }
+                else
+                    warn(string.format("[AutoLoad] Failed %s (%s)", normalized, tostring(err)))
                 end
             end
         end
@@ -54,17 +68,31 @@ local function LoadFolder(folder)
     return results
 end
 
+local function ResolveModule(folderTable, key, directCandidates)
+    if folderTable[key] and folderTable[key].module ~= nil then
+        return folderTable[key].module
+    end
+    for _, path in ipairs(directCandidates) do
+        local ok, mod, err = TryImport(path)
+        if ok and mod ~= nil then
+            return mod
+        end
+        warn(string.format("[AutoLoad] Direct import failed for %s (%s)", path, tostring(err)))
+    end
+    return nil
+end
+
 local Core = LoadFolder("src/core")
 local UI = LoadFolder("src/ui")
 local Tabs = LoadFolder("src/tabs")
 
-local State = Core.state and Core.state.module
-local Unloader = Core.unload and Core.unload.module
-local WindowSetup = UI.window and UI.window.module
+local State = ResolveModule(Core, "state", { "src/core/state.lua", "core/state.lua" })
+local Unloader = ResolveModule(Core, "unload", { "src/core/unload.lua", "core/unload.lua" })
+local WindowSetup = ResolveModule(UI, "window", { "src/ui/window.lua", "ui/window.lua" })
 
-assert(State, "Failed to auto-load state.lua (check src/core/state.lua path and return value)")
-assert(Unloader, "Failed to auto-load unload.lua (check src/core/unload.lua path and return value)")
-assert(WindowSetup, "Failed to auto-load window.lua (check src/ui/window.lua path and return value)")
+assert(State, "Failed to load state.lua (check [AutoLoad] warnings above)")
+assert(Unloader, "Failed to load unload.lua (check [AutoLoad] warnings above)")
+assert(WindowSetup, "Failed to load window.lua (check [AutoLoad] warnings above)")
 
 if type(Unloader.UnloadExisting) == "function" then
     Unloader.UnloadExisting()
