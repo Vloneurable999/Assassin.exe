@@ -52,6 +52,13 @@ function Unloader.RegisterCurrent(State)
         State.Unloaded = true
         State.AutoSprint = false
 
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid and State.AutoSprintOriginalWalkSpeed then
+            humanoid.WalkSpeed = State.AutoSprintOriginalWalkSpeed
+        end
+        State.AutoSprintOriginalWalkSpeed = nil
+
         for _, conn in ipairs(State.Connections) do
             pcall(function()
                 if conn.Connected then

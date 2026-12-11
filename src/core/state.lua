@@ -6,6 +6,7 @@ local State = {
     GLOBAL_KEY = "__ASSASSIN_EXE_UI_STATE__",
     Unloaded = false,
     AutoSprint = false,
+    AutoSprintOriginalWalkSpeed = nil,
     Connections = {},
     Threads = {},
     Instances = {},
@@ -39,6 +40,7 @@ State.TrackConnection(LocalPlayer.CharacterAdded:Connect(function()
         return
     end
     State.AutoSprint = false
+    State.AutoSprintOriginalWalkSpeed = nil
 end))
 
 return State

@@ -23,6 +23,16 @@ function HomeTab.Init(Window, State)
                 return
             end
             State.AutoSprint = value
+
+            if not value then
+                local character = LocalPlayer.Character
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                if humanoid and State.AutoSprintOriginalWalkSpeed then
+                    humanoid.WalkSpeed = State.AutoSprintOriginalWalkSpeed
+                    State.AutoSprintOriginalWalkSpeed = nil
+                end
+            end
+
             print("Auto Sprint:", value)
         end,
     })
@@ -33,6 +43,9 @@ function HomeTab.Init(Window, State)
                 local character = LocalPlayer.Character
                 local humanoid = character and character:FindFirstChildOfClass("Humanoid")
                 if humanoid and humanoid.MoveDirection.Magnitude > 0 then
+                    if not State.AutoSprintOriginalWalkSpeed then
+                        State.AutoSprintOriginalWalkSpeed = humanoid.WalkSpeed
+                    end
                     humanoid.WalkSpeed = 24
                 end
             end

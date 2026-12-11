@@ -5,8 +5,11 @@ local BRANCH = "main"
 local BASE_URL = string.format("https://raw.githubusercontent.com/%s/%s/%s/", USER, REPO, BRANCH)
 
 local function FetchFile(path)
-    local url = BASE_URL .. path
+    local cleanPath = tostring(path):gsub("^%./", "")
+    local url = BASE_URL .. cleanPath
     local req = request or http_request or (syn and syn.request)
+    local requestError
+
     if type(req) == "function" then
         local ok, res = pcall(req, {
             Url = url,
@@ -16,33 +19,45 @@ local function FetchFile(path)
             if res.StatusCode == 200 and type(res.Body) == "string" then
                 return res.Body
             end
-            error(string.format("Failed to fetch '%s' from %s (HTTP %s)", path, url, tostring(res.StatusCode)))
+            requestError = string.format("HTTP %s", tostring(res.StatusCode or "unknown"))
+        elseif not ok then
+            requestError = tostring(res)
         end
     end
 
-    local okGet, body = pcall(game.HttpGet, game, url)
-    if okGet and type(body) == "string" then
-        return body
+    if type(game) == "table" and type(game.HttpGet) == "function" then
+        local okGet, body = pcall(game.HttpGet, game, url)
+        if okGet and type(body) == "string" then
+            return body
+        elseif not okGet then
+            requestError = requestError and (requestError .. "; " .. tostring(body)) or tostring(body)
+        end
     end
 
-    error(string.format("Failed to fetch '%s' from %s (%s)", path, url, tostring(body)))
+    error(string.format(
+        "Failed to fetch '%s' from %s (%s)",
+        cleanPath,
+        url,
+        requestError or "no supported HTTP method"
+    ))
 end
 
 local ModuleCache = {}
 
 local function Import(path)
-    if ModuleCache[path] ~= nil then
-        return ModuleCache[path]
+    local cleanPath = tostring(path):gsub("^%./", "")
+    if ModuleCache[cleanPath] ~= nil then
+        return ModuleCache[cleanPath]
     end
 
-    local source = FetchFile(path)
-    local chunk, compileErr = loadstring(source, "@" .. path)
+    local source = FetchFile(cleanPath)
+    local chunk, compileErr = loadstring(source, "@" .. cleanPath)
     if not chunk then
-        error(string.format("Syntax error in '%s': %s", path, tostring(compileErr)))
+        error(string.format("Syntax error in '%s': %s", cleanPath, tostring(compileErr)))
     end
 
     local result = chunk(Import)
-    ModuleCache[path] = result
+    ModuleCache[cleanPath] = result
     return result
 end
 
