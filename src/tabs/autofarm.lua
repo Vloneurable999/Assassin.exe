@@ -5,6 +5,7 @@ local Workspace = game:GetService("Workspace")
 
 local LocalPlayer = Players.LocalPlayer
 local AutoFarmTab = {}
+local BEHIND_OFFSET = 4
 
 local function GetTargetCharacter()
     local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
@@ -192,7 +193,7 @@ function AutoFarmTab.Init(Window, State)
             return
         end
 
-        root.CFrame = targetHitbox.CFrame * CFrame.new(0, -25, 0)
+        root.CFrame = targetHitbox.CFrame * CFrame.new(0, 0, BEHIND_OFFSET)
 
         local knifeHost = Workspace:FindFirstChild("KnifeHost")
         if knifeHost then
