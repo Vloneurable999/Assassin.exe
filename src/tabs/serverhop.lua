@@ -3,6 +3,8 @@ local TeleportService = game:GetService("TeleportService")
 
 local LocalPlayer = Players.LocalPlayer
 local ServerHopTab = {}
+local placeId = game.PlaceId
+local MAX_PLAYERS = game.Players.MaxPlayers
 
 local function findBestServerJobId()
 	local cursor = ""
@@ -12,7 +14,7 @@ local function findBestServerJobId()
 	repeat
 		local url = string.format(
 			"https://games.roproxy.com/v1/games/%d/servers/Public?sortOrder=Desc&excludeFullGames=true&limit=100%s",
-			PLACE_ID,
+			placeId,
 			cursor ~= "" and ("&cursor=" .. HttpService:UrlEncode(cursor)) or ""
 		)
 
@@ -51,9 +53,7 @@ local function findBestServerJobId()
 	return bestJobId
 end
 
-local function HopServer(Window)
-    local placeId = game.PlaceId
-    
+local function HopServer(Window)    
     if placeId == 0 then
         return false, "This place cannot be used for server hopping."
     end
@@ -66,7 +66,7 @@ local function HopServer(Window)
 	else
 		TeleportService:Teleport(placeId, { LocalPlayer })
 	end
-    
+
     return true
 end
 
