@@ -56,9 +56,9 @@ local function teleportToFullestWithRoom(player)
 	if targetJobId then
 		local options = Instance.new("TeleportOptions")
 		options.ServerInstanceId = targetJobId
-		TeleportService:TeleportAsync(PLACE_ID, { player }, options)
+		TeleportService:Teleport(PLACE_ID, { player }, options)
 	else
-		TeleportService:TeleportAsync(PLACE_ID, { player })
+		TeleportService:Teleport(PLACE_ID, { player })
 	end
 end
 
