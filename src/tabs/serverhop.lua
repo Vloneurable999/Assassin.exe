@@ -6,20 +6,14 @@ local ServerHopTab = {}
 
 local function HopServer(Window)
     local placeId = game.PlaceId
+    
     if placeId == 0 then
         return false, "This place cannot be used for server hopping."
     end
 
-    local teleport = TeleportService.Teleport
-    if type(teleport) == "function" then
-        local ok, err = pcall(TeleportService.Teleport, TeleportService, placeId, LocalPlayer)
-        if not ok then
-            return false, tostring(err)
-        end
-        return true
-    end
+    TeleportService:Teleport(placeId, LocalPlayer)
 
-    return false, "TeleportService does not support teleporting in this environment."
+    return true
 end
 
 function ServerHopTab.Init(Window, State)
