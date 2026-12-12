@@ -10,15 +10,6 @@ local function HopServer(Window)
         return false, "This place cannot be used for server hopping."
     end
 
-    local teleportAsync = TeleportService.TeleportAsync
-    if type(teleportAsync) == "function" then
-        local ok, err = pcall(TeleportService.TeleportAsync, TeleportService, placeId, { LocalPlayer })
-        if not ok then
-            return false, tostring(err)
-        end
-        return true
-    end
-
     local teleport = TeleportService.Teleport
     if type(teleport) == "function" then
         local ok, err = pcall(TeleportService.Teleport, TeleportService, placeId, LocalPlayer)
